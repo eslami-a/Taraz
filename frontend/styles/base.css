@@ -1,0 +1,273 @@
+/* ==========================================================================
+   Taraz design tokens & base
+   A calm, premium finance palette: deep teal greens, warm parchment surfaces,
+   muted gold as the single accent. Light theme is low-glare (no pure white);
+   dark theme is soft (no pure black, no neon).
+   ========================================================================== */
+
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("/static/assets/fonts/Vazirmatn-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("/static/assets/fonts/Vazirmatn-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("/static/assets/fonts/Vazirmatn-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Type */
+  --font-ui: "Vazirmatn", "Segoe UI", Tahoma, "Iranian Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-num: "Vazirmatn", "Segoe UI", Tahoma, sans-serif;
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.84rem;
+  --fs-md: 0.95rem;
+  --fs-lg: 1.08rem;
+  --fs-xl: 1.3rem;
+  --fs-2xl: 1.6rem;
+  --fs-3xl: 2rem;
+
+  /* Space & shape */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-7: 32px;
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 20px;
+  --r-xl: 26px;
+  --r-full: 999px;
+
+  --tap: 48px;
+  --shell-max: 560px;
+
+  --ease: cubic-bezier(.2, .7, .3, 1);
+  --dur: 180ms;
+
+  /* Brand (shared) */
+  --teal-900: #0b4a42;
+  --teal-800: #0e5d53;
+  --teal-700: #147265;
+  --teal-600: #1f8a79;
+  --teal-500: #2f9e8f;
+  --teal-400: #55b5a6;
+  --teal-200: #a9d9cf;
+  --teal-100: #d9ece7;
+  --gold-600: #a9812f;
+  --gold-500: #c39a43;
+  --gold-400: #d9b45b;
+  --gold-100: #f3e6c6;
+  --danger-600: #b4453f;
+  --danger-500: #cf5a53;
+  --danger-100: #f6dcd9;
+}
+
+/* Light — warm parchment, ink text, low glare (never #fff bg / #000 text) */
+:root[data-theme="light"] {
+  --bg: #f4f1ea;
+  --bg-elev: #faf8f3;
+  --surface: #fffdf8;
+  --surface-2: #f0ece3;
+  --surface-3: #e8e3d8;
+  --line: #e2dccf;
+  --line-strong: #cfc7b6;
+  --text: #262e2c;
+  --text-2: #5b6561;
+  --text-3: #87908b;
+  --ink-on-brand: #f7f4ec;
+  --brand: var(--teal-700);
+  --brand-strong: var(--teal-800);
+  --brand-soft: var(--teal-100);
+  --brand-softer: #e9f2ef;
+  --accent: var(--gold-500);
+  --accent-soft: var(--gold-100);
+  --income: #1f7a52;
+  --income-soft: #dcefe4;
+  --expense: #b0503f;
+  --expense-soft: #f6e2dc;
+  --danger: var(--danger-600);
+  --danger-soft: var(--danger-100);
+  --shadow-1: 0 1px 2px rgba(38, 46, 44, .05), 0 4px 14px -6px rgba(38, 46, 44, .10);
+  --shadow-2: 0 2px 6px rgba(38, 46, 44, .06), 0 18px 40px -18px rgba(38, 46, 44, .22);
+  --chart-grid: #e7e1d4;
+  --scrim: rgba(30, 36, 34, .38);
+}
+
+/* Dark — soft charcoal-green, dimmed teal, quiet gold */
+:root[data-theme="dark"] {
+  --bg: #121816;
+  --bg-elev: #161e1b;
+  --surface: #1a2320;
+  --surface-2: #22302c;
+  --surface-3: #2a3a35;
+  --line: #2b3834;
+  --line-strong: #3b4a45;
+  --text: #e8ece9;
+  --text-2: #a8b3ae;
+  --text-3: #7d8984;
+  --ink-on-brand: #f2f5f2;
+  --brand: #2f8f80;
+  --brand-strong: #3ea595;
+  --brand-soft: #1e3733;
+  --brand-softer: #192d29;
+  --accent: var(--gold-400);
+  --accent-soft: #392c1e;
+  --income: #6cc79a;
+  --income-soft: #183026;
+  --expense: #e88d7f;
+  --expense-soft: #35221f;
+  --danger: #e5796f;
+  --danger-soft: #3a2320;
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, .25), 0 6px 18px -8px rgba(0, 0, 0, .45);
+  --shadow-2: 0 4px 10px rgba(0, 0, 0, .3), 0 24px 50px -20px rgba(0, 0, 0, .6);
+  --chart-grid: #2b3834;
+  --scrim: rgba(4, 8, 6, .55);
+}
+
+/* ---------- reset ---------- */
+[hidden] { display: none !important; }
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--fs-md);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+h1, h2, h3, h4, p { margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+a { color: var(--brand); text-decoration: none; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible,
+textarea:focus-visible, [tabindex]:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--brand) 70%, transparent);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+::selection { background: color-mix(in srgb, var(--brand) 26%, transparent); }
+
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+.skip-link {
+  position: fixed; inset-inline-start: 12px; top: -60px; z-index: 200;
+  background: var(--brand); color: var(--ink-on-brand);
+  padding: 10px 16px; border-radius: var(--r-md); transition: top .15s var(--ease);
+}
+.skip-link:focus { top: 12px; }
+
+/* Persian digits: the font renders Latin digits as Persian shaping when the
+   lang is fa, but we format numerals ourselves for tabular alignment. */
+.num { font-variant-numeric: tabular-nums; letter-spacing: 0; }
+
+/* ---------- shared controls ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: var(--tap); padding: 0 20px;
+  border: 1px solid transparent; border-radius: var(--r-md);
+  font-weight: 500; font-size: var(--fs-md);
+  transition: transform var(--dur) var(--ease), background var(--dur) var(--ease),
+    border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+  user-select: none;
+}
+.btn:active { transform: scale(.98); }
+.btn[disabled] { opacity: .55; cursor: not-allowed; transform: none; }
+.btn-primary {
+  background: var(--brand); color: var(--ink-on-brand);
+  box-shadow: var(--shadow-1);
+}
+.btn-primary:hover { background: var(--brand-strong); }
+.btn-secondary {
+  background: var(--brand-soft); color: var(--brand-strong);
+  border-color: transparent;
+}
+.btn-ghost {
+  background: transparent; color: var(--text-2);
+  border-color: var(--line);
+}
+.btn-ghost:hover { background: var(--surface-2); }
+.btn-danger {
+  background: var(--danger); color: #fff;
+}
+.btn-danger-soft {
+  background: var(--danger-soft); color: var(--danger); border-color: transparent;
+}
+.btn-block { width: 100%; }
+
+.icon-btn {
+  display: inline-grid; place-items: center;
+  width: 44px; height: 44px; border-radius: var(--r-full);
+  background: transparent; border: 1px solid transparent; color: var(--text-2);
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.icon-btn:hover { background: var(--surface-2); color: var(--text); }
+.icon-btn[aria-pressed="true"] { background: var(--brand-soft); color: var(--brand-strong); }
+
+.input {
+  width: 100%;
+  min-height: var(--tap);
+  padding: 10px 14px;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-md);
+  color: var(--text);
+  transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+.input::placeholder { color: var(--text-3); }
+.input:focus { border-color: var(--brand); outline: none; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-1);
+}
+
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 30px; padding: 0 12px;
+  border-radius: var(--r-full);
+  background: var(--surface-2); color: var(--text-2);
+  font-size: var(--fs-xs); font-weight: 500;
+  border: 1px solid transparent;
+}
+.chip-demo {
+  background: var(--accent-soft); color: color-mix(in srgb, var(--accent) 78%, var(--text));
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.visually-hidden {
+  position: absolute !important; width: 1px; height: 1px;
+  margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0);
+  white-space: nowrap; border: 0;
+}
+
+/* ---------- motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

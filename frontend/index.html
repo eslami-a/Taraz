@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#F4F1EA">
+  <meta name="description" content="تَراز — ثبت سریع هزینه‌ها و گزارش ماهانه">
+  <title>تَراز — مدیریت هزینه‌های شخصی</title>
+  <link rel="icon" href="/static/assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/static/assets/favicon-48.png" sizes="48x48" type="image/png">
+  <link rel="icon" href="/static/assets/icons/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/static/assets/icons/icon-180.png">
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <link rel="stylesheet" href="/static/styles/base.css">
+  <link rel="stylesheet" href="/static/styles/app.css">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">پرش به محتوا</a>
+
+  <!-- Loading / boot states -->
+  <div id="boot" class="boot" role="status" aria-live="polite">
+    <div class="boot-inner">
+      <img class="brand-logo" src="/static/assets/icons/icon-192.png" width="72" height="72"
+           alt="" aria-hidden="true" decoding="async">
+      <div class="boot-title">تَراز</div>
+      <div class="boot-sub" id="boot-status">در حال آماده‌سازی…</div>
+      <div class="boot-bar" aria-hidden="true"><span></span></div>
+    </div>
+  </div>
+
+  <!-- Fatal / demo explainer screen -->
+  <div id="gate" class="gate" hidden>
+    <div class="gate-card" role="alertdialog" aria-modal="true" aria-labelledby="gate-title">
+      <div class="gate-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="28" height="28"><use href="#i-lock"/></svg>
+      </div>
+      <h1 id="gate-title">ورود از تلگرام</h1>
+      <p id="gate-message">این صفحه را از دکمهٔ ربات تلگرام باز کنید.</p>
+      <div id="gate-extra" class="gate-extra" hidden></div>
+      <div class="gate-actions">
+        <button type="button" class="btn btn-primary" id="gate-retry">تلاش دوباره</button>
+        <button type="button" class="btn btn-ghost" id="gate-demo" hidden>پیش‌نمایش روی این کامپیوتر</button>
+      </div>
+      <p class="gate-foot" hidden></p>
+    </div>
+  </div>
+
+  <!-- Application -->
+  <div id="app" class="app" hidden>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <img class="brand-logo small" src="/static/assets/icons/icon-192.png" width="34" height="34"
+               alt="" aria-hidden="true" decoding="async">
+          <div class="brand-text">
+            <strong>تَراز</strong>
+            <span id="user-chip" class="user-chip">…</span>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <span id="conn-pill" class="conn-pill" role="status" aria-live="polite" hidden></span>
+          <button type="button" class="icon-btn" id="theme-toggle" aria-label="تغییر روشنایی" title="تغییر روشنایی">
+            <svg viewBox="0 0 24 24" width="22" height="22"><use href="#i-sun"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="main" tabindex="-1">
+      <section id="view-dashboard" class="view" data-view="dashboard" aria-label="خانه"></section>
+      <section id="view-transactions" class="view" data-view="transactions" aria-label="تراکنش‌ها" hidden></section>
+      <section id="view-reports" class="view" data-view="reports" aria-label="گزارش‌ها" hidden></section>
+      <section id="view-settings" class="view" data-view="settings" aria-label="تنظیمات" hidden></section>
+    </main>
+
+    <nav class="tabbar" aria-label="پیمایش اصلی">
+      <div class="tabbar-inner">
+        <button type="button" class="tab" data-nav="dashboard" aria-current="page">
+          <svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true"><use href="#i-home"/></svg>
+          <span>خانه</span>
+        </button>
+        <button type="button" class="tab" data-nav="transactions">
+          <svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true"><use href="#i-list"/></svg>
+          <span>تراکنش‌ها</span>
+        </button>
+        <button type="button" class="tab tab-add" id="nav-add" aria-label="ثبت تراکنش">
+          <span class="fab">
+            <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><use href="#i-plus"/></svg>
+          </span>
+        </button>
+        <button type="button" class="tab" data-nav="reports">
+          <svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true"><use href="#i-chart"/></svg>
+          <span>گزارش‌ها</span>
+        </button>
+        <button type="button" class="tab" data-nav="settings">
+          <svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true"><use href="#i-sliders"/></svg>
+          <span>تنظیمات</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <div id="sheet-root" class="sheet-root" aria-live="polite"></div>
+  <div id="toast-root" class="toast-root" aria-live="assertive" aria-atomic="true"></div>
+  <div id="dialog-root"></div>
+
+  <!-- Icon sprite (original, stroke-based) -->
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="logo-grad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#1F8A79"/>
+        <stop offset="1" stop-color="#0E5D53"/>
+      </linearGradient>
+    </defs>
+    <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/>
+      <path d="M9.5 20.5v-6h5v6"/>
+    </symbol>
+    <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M8 6h12M8 12h12M8 18h12"/>
+      <circle cx="4" cy="6" r="1.2" fill="currentColor" stroke="none"/>
+      <circle cx="4" cy="12" r="1.2" fill="currentColor" stroke="none"/>
+      <circle cx="4" cy="18" r="1.2" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" opacity=".9"/>
+      <path d="M4 10l6-6 6 9 6-4" stroke-dasharray="0" opacity=".35"/>
+    </symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 7h10M18 7h2M4 17h4M12 17h8"/>
+      <circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/>
+    </symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+      <path d="M12 5v14M5 12h14"/>
+    </symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+      <path d="M5 12h14"/>
+    </symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+      <circle cx="12" cy="12" r="4.2"/>
+      <path d="M12 2.5v2.2M12 19.3v2.2M4.3 4.3l1.6 1.6M18.1 18.1l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.3 19.7l1.6-1.6M18.1 5.9l1.6-1.6"/>
+    </symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5z"/>
+    </symbol>
+    <symbol id="i-auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M8 20h8M12 16.5V20"/>
+      <circle cx="12" cy="10.5" r="2.6"/>
+    </symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>
+      <circle cx="12" cy="15.5" r="1.4" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m14 6-5.5 6L14 18"/>
+    </symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m6 10 6 5.5L18 10"/>
+    </symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m10 6 5.5 6L10 18"/>
+    </symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/>
+    </symbol>
+    <symbol id="i-note" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 4.5h14a1.5 1.5 0 0 1 1.5 1.5v9L15 20.5H5A1.5 1.5 0 0 1 3.5 19V6A1.5 1.5 0 0 1 5 4.5z"/>
+      <path d="M8 9.5h8M8 13h5"/><path d="M15 20.5V16a1.5 1.5 0 0 1 1.5-1.5H21"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m4.5 12.5 5 5 10-11"/>
+    </symbol>
+    <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <path d="M6 6l12 12M18 6 6 18"/>
+    </symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+      <circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>
+    </symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 20h4.5L20 8.5 15.5 4 4 15.5z"/><path d="m13.5 6 4.5 4.5"/>
+    </symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 7h16M9 7V4.8A.8.8 0 0 1 9.8 4h4.4a.8.8 0 0 1 .8.8V7M6.5 7l.8 12.2a1.8 1.8 0 0 0 1.8 1.8h5.8a1.8 1.8 0 0 0 1.8-1.8L17.5 7"/>
+      <path d="M10 11v6M14 11v6"/>
+    </symbol>
+    <symbol id="i-archive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3.5" y="4" width="17" height="5" rx="1.5"/><path d="M5 9v9.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V9"/><path d="M10 13h4"/>
+    </symbol>
+    <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M4 16.5V19a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-2.5"/>
+    </symbol>
+    <symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 3.5h6M10 3.5v5.2L5.2 17a2.4 2.4 0 0 0 2.1 3.5h9.4a2.4 2.4 0 0 0 2.1-3.5L14 8.7V3.5"/>
+      <path d="M7.5 14.5h9"/>
+    </symbol>
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><circle cx="12" cy="8" r="1" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="i-sparkles" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3.5 13.8 9l5.7 1.8L13.8 13 12 18.5 10.2 13 4.5 10.8 10.2 9z"/><path d="M19 16.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" opacity=".7"/>
+    </symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20 11a8 8 0 0 0-14.9-3M4 13a8 8 0 0 0 14.9 3"/><path d="M5 4v4h4M19 20v-4h-4"/>
+    </symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20 12H5M11 5l-7 7 7 7"/>
+    </symbol>
+    <symbol id="i-wallet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18a1 1 0 0 1 1 1v2"/><rect x="4" y="7.5" width="16.5" height="12" rx="2.5"/><circle cx="16.5" cy="13.5" r="1.3" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="i-basket" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 9.5h16l-1.4 8.3A2 2 0 0 1 16.6 19.5H7.4a2 2 0 0 1-2-1.7z"/><path d="m8.5 9.5 2.5-5M15.5 9.5 13 4.5"/><path d="M10 13v3M14 13v3"/>
+    </symbol>
+    <symbol id="i-cup" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 8h11v6.5A4.5 4.5 0 0 1 11.5 19h-2A4.5 4.5 0 0 1 5 14.5z"/><path d="M16 9.5h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M7 4.5c.6.8.6 1.7 0 2.5M11 4.5c.6.8.6 1.7 0 2.5"/>
+    </symbol>
+    <symbol id="i-car" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 11 6.6 6.6A2 2 0 0 1 8.5 5.3h7a2 2 0 0 1 1.9 1.3L19 11"/><rect x="3.5" y="11" width="17" height="5.5" rx="2"/><path d="M6.5 16.5V18M17.5 16.5V18"/><circle cx="7.5" cy="13.7" r=".9" fill="currentColor" stroke="none"/><circle cx="16.5" cy="13.7" r=".9" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="i-home-cat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/><path d="M9.5 20.5v-6h5v6"/>
+    </symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 20s-7.5-4.6-7.5-10A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 7.5 3c0 5.4-7.5 10-7.5 10z"/>
+    </symbol>
+    <symbol id="i-shirt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m9 4.5-4.5 2L6 11l2-.8V20h8v-9.8l2 .8 1.5-4.5-4.5-2a3 3 0 0 1-6 0z"/>
+    </symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 4l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>
+    </symbol>
+    <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H19v15.5H7.5A2.5 2.5 0 0 0 5 21z"/><path d="M5 18.5V5.5"/><path d="M9 7.5h6M9 11h4"/>
+    </symbol>
+    <symbol id="i-wifi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 9a12 12 0 0 1 16 0M7 12.5a8 8 0 0 1 10 0M10 16a4 4 0 0 1 4 0"/><circle cx="12" cy="19" r="1.1" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="i-gift" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="4" y="9.5" width="16" height="10.5" rx="1.8"/><path d="M3.5 9.5h17M12 9.5V20"/><path d="M12 9.5S8.5 9 8 6.8A2 2 0 0 1 11.5 5c1 1.1.5 4.5.5 4.5s3.5-.5 4-2.7A2 2 0 0 0 12.5 5C11.5 6.1 12 9.5 12 9.5z"/>
+    </symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 4h7l9 9-7 7-9-9z"/><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="i-laptop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="5" y="4.5" width="14" height="10" rx="1.6"/><path d="M3 17.5h18l-1.6 2H4.6z"/>
+    </symbol>
+    <symbol id="i-chart-cat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 19V11M10 19V5M16 19v-6M20 19H3"/>
+    </symbol>
+    <symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1.1 5.8L12 16.8l-5.3 2.8 1.1-5.8L3.5 9.7l5.9-.8z"/>
+    </symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="7" y="2.5" width="10" height="19" rx="2.4"/><path d="M10.5 18.5h3"/>
+    </symbol>
+    <symbol id="i-plane" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10.5 13.5 4 11l1-2 5.5 1 3.5-5.5a1.6 1.6 0 0 1 2.8 1.6L15 12l4.5 3v2l-5-1.5-2 4-2-1z"/>
+    </symbol>
+    <symbol id="i-medal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="14.5" r="5"/><path d="M8.5 10 6 3.5 9.5 3 12 8M15.5 10 18 3.5 14.5 3 12 8"/>
+    </symbol>
+    <symbol id="i-leaf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 19C5 10 11 4.5 20 4.5c0 9-5.5 15-14.5 15z"/><path d="M5 19c0-4 3-7 8-9"/>
+    </symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 4 21 20H3z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.2" r="1" fill="currentColor" stroke="none"/>
+    </symbol>
+  </svg>
+
+  <script type="module" src="/static/scripts/app.js"></script>
+</body>
+</html>

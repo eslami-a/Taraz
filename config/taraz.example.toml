@@ -1,0 +1,26 @@
+# Taraz — نمونه تنظیمات (این فایل را به taraz.toml کپی کنید و در صورت نیاز تغییر دهید)
+# فایل taraz.toml و secret.toml هرگز نباید توزیع شوند.
+
+[server]
+host = "127.0.0.1"      # فقط لوکال؛ تونل آن را به بیرون وصل می‌کند
+port = 0                # 0 یعنی انتخاب خودکار پورت آزاد
+
+[proxy]
+enabled = true
+host = "127.0.0.1"
+port = 10808            # پورت mixed proxy در v2rayN
+
+[tunnel]
+enabled = true
+service_host = "localhost.run"
+service_port = 22
+ssh_user = "nokey"
+host_key_alias = "localhost.run"
+
+[security]
+session_ttl_hours = 24
+initdata_max_age_seconds = 86400
+
+[ui]
+app_name = "تَراز"
+version = "1.0.0"

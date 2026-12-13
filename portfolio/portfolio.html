@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>تَراز — نمونه کار</title>
+<style>
+  @font-face { font-family: 'Vazirmatn'; src: url('assets/fonts/Vazirmatn-Regular.woff2') format('woff2'); font-weight: 400; }
+  @font-face { font-family: 'Vazirmatn'; src: url('assets/fonts/Vazirmatn-Medium.woff2') format('woff2'); font-weight: 500; }
+  @font-face { font-family: 'Vazirmatn'; src: url('assets/fonts/Vazirmatn-Bold.woff2') format('woff2'); font-weight: 700; }
+
+  :root {
+    --brand: #134E4A;
+    --brand-2: #0F766E;
+    --accent: #2DD4BF;
+    --amber: #F59E0B;
+    --ink: #0B1514;
+    --ink-2: #3D4F4D;
+    --ink-3: #7A8C8A;
+    --paper: #FBFDFC;
+    --line: #E3EAE8;
+    --card: #F3F7F6;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Vazirmatn', sans-serif;
+    background: #DDE5E3;
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page {
+    width: 210mm;
+    height: 297mm;
+    margin: 0 auto 12mm;
+    background: var(--paper);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    page-break-after: always;
+  }
+  .page:last-child { page-break-after: auto; margin-bottom: 0; }
+
+  /* ---------- shared ---------- */
+  .pad { padding: 0 20mm; }
+  /* body area of a content page: fills the sheet so nothing floats mid-air */
+  .body-fill {
+    display: flex; flex-direction: column; flex: 1;
+    gap: 6mm; padding-bottom: 26mm; min-height: 0;  /* clears the absolute footer */
+  }
+  .eyebrow {
+    font-size: 9pt; font-weight: 500; color: var(--brand-2);
+    letter-spacing: .02em; margin-bottom: 3mm;
+  }
+  h1 { font-size: 34pt; font-weight: 700; line-height: 1.15; letter-spacing: -.01em; }
+  h2 { font-size: 17pt; font-weight: 700; line-height: 1.3; margin-bottom: 5mm; }
+  h3 { font-size: 11pt; font-weight: 700; margin-bottom: 2mm; }
+  p  { font-size: 10.5pt; line-height: 1.85; color: var(--ink-2); }
+  .small { font-size: 9pt; line-height: 1.7; color: var(--ink-3); }
+
+  .rule { height: 1px; background: var(--line); }
+
+  /* footer strip on every page */
+  .foot {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    padding: 6mm 20mm;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 8pt; color: var(--ink-3);
+    border-top: 1px solid var(--line);
+  }
+  .foot b { color: var(--brand); font-weight: 700; }
+
+  /* ================= PAGE 1 — cover ================= */
+  .cover {
+    background: linear-gradient(165deg, #0B2B29 0%, var(--brand) 55%, #0E3B38 100%);
+    color: #fff;
+    justify-content: space-between;
+    padding: 26mm 20mm 0;
+  }
+  .cover .logo-row { display: flex; align-items: center; gap: 4mm; }
+  .cover .logo-row img { width: 15mm; height: 15mm; border-radius: 4mm; }
+  .cover .logo-row span { font-size: 13pt; font-weight: 700; letter-spacing: .04em; }
+  .cover .logo-row em { font-size: 8pt; font-weight: 400; opacity: .55; font-style: normal; }
+
+  .cover .mid { margin-top: auto; margin-bottom: auto; padding-bottom: 6mm; }
+  .cover .kicker { font-size: 10pt; font-weight: 500; color: var(--accent); margin-bottom: 5mm; }
+  .cover h1 { font-size: 46pt; color: #fff; margin-bottom: 6mm; }
+  .cover .sub { font-size: 13pt; line-height: 1.7; color: rgba(255,255,255,.78); max-width: 135mm; }
+
+  .cover .tags { display: flex; gap: 2.5mm; flex-wrap: wrap; margin-top: 9mm; }
+  .cover .tags span {
+    font-size: 8.5pt; padding: 2mm 4mm; border-radius: 20mm;
+    border: 1px solid rgba(255,255,255,.25); color: rgba(255,255,255,.9);
+  }
+
+  .cover .bottom { padding-bottom: 14mm; }
+  .cover .bottom .rule2 { height: 1px; background: rgba(255,255,255,.15); margin-bottom: 6mm; }
+  .cover .bottom .meta {
+    display: flex; gap: 11mm; font-size: 8.5pt; color: rgba(255,255,255,.6);
+    flex-wrap: nowrap;
+  }
+  .cover .bottom .meta b { display: block; color: #fff; font-weight: 500; font-size: 10pt; margin-top: 1.5mm; }
+
+  /* ================= PAGE 2 — problem/solution ================= */
+  .p-head { padding-top: 20mm; margin-bottom: 9mm; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
+  .stat {
+    background: var(--card); border-radius: 3mm; padding: 6mm 5mm;
+    border: 1px solid var(--line);
+  }
+  .stat .n { font-size: 24pt; font-weight: 700; color: var(--brand); line-height: 1; }
+  .stat .l { font-size: 8.5pt; color: var(--ink-2); margin-top: 2mm; line-height: 1.5; }
+
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10mm; }
+  .col-h { font-size: 10pt; font-weight: 700; padding-bottom: 2.5mm; border-bottom: 2px solid; margin-bottom: 4mm; }
+  .col-h.bad { color: #9A5B2E; border-color: #EBD9C9; }
+  .col-h.good { color: var(--brand-2); border-color: #CBE9E4; }
+  ul.pts { list-style: none; }
+  ul.pts li {
+    font-size: 9.5pt; line-height: 1.65; color: var(--ink-2);
+    padding-right: 5mm; margin-bottom: 3mm; position: relative;
+  }
+  ul.pts li::before {
+    content: ''; position: absolute; right: 0; top: 2.2mm;
+    width: 2mm; height: 2mm; border-radius: 50%;
+  }
+  .bad + ul.pts li::before { background: #C98B5A; }
+  .good + ul.pts li::before { background: var(--brand-2); }
+  ul.pts li b { color: var(--ink); font-weight: 700; }
+
+  /* comparison strip: objective numbers, not adjectives */
+  .cmp { width: 100%; border-collapse: collapse; margin-top: 7mm; }
+  .cmp th {
+    font-size: 8.5pt; font-weight: 500; color: var(--ink-3);
+    text-align: right; padding: 0 0 2.5mm; border-bottom: 1px solid var(--line);
+  }
+  .cmp th:first-child { width: 42%; }
+  .cmp th.ours { color: var(--brand); font-weight: 700; }
+  .cmp td {
+    font-size: 9pt; padding: 2.6mm 0; border-bottom: 1px solid var(--line);
+    color: var(--ink-2);
+  }
+  .cmp td:first-child { color: var(--ink); font-weight: 500; }
+  .cmp td.ours { color: var(--brand); font-weight: 700; }
+  .cmp tr:last-child td { border-bottom: 0; }
+
+  .quote {
+    margin-top: 5mm; background: var(--brand); color: #fff;
+    border-radius: 3mm; padding: 6mm 7mm;
+  }
+  .quote p { color: rgba(255,255,255,.92); font-size: 11pt; line-height: 1.7; }
+  .quote .who { font-size: 8.5pt; color: var(--accent); margin-top: 3mm; }
+
+  /* ================= PAGE 3/4 — screens ================= */
+  .shots {
+    display: grid; gap: 5mm;
+  }
+  .shot { display: flex; flex-direction: column; min-height: 0; }
+
+  /* editorial page: one tall hero screen beside a column of two */
+  .hero-grid {
+    display: grid; grid-template-columns: 1.45fr 1fr; gap: 6mm;
+    align-items: start;
+  }
+  .hero-stack { display: grid; gap: 6mm; }
+
+  /* three even columns for the closing screenshot page */
+  .shots.three { grid-template-columns: repeat(3, 1fr); }
+
+  /* a short design note that fills the band between screens and features */
+  .note {
+    display: flex; gap: 4mm; align-items: flex-start;
+    background: var(--card); border-radius: 3mm;
+    border-right: 2.5px solid var(--brand-2);
+    padding: 5mm 6mm;
+  }
+  .note .ico {
+    flex: none; width: 7mm; height: 7mm; border-radius: 2mm;
+    background: var(--brand); color: #fff;
+    display: grid; place-items: center;
+    font-size: 10pt; font-weight: 700;
+  }
+  .note .txt { font-size: 9pt; line-height: 1.75; color: var(--ink-2); }
+  .note .txt b { color: var(--ink); font-weight: 700; }
+  /* the screenshots are the subject of these pages: give them a visual base */
+  .shots.three { flex: none; }
+  .shots.three .frame {
+    background: #0B1514;
+    border-color: #0B1514;
+    box-shadow: 0 2mm 6mm rgba(11, 21, 20, .16);
+  }
+  .shot .frame {
+    border-radius: 2mm; overflow: hidden; border: 1px solid var(--line);
+    background: var(--card);
+    aspect-ratio: 1080 / 2165;   /* the screenshots' own ratio: never cropped */
+    width: 100%;
+  }
+  .shot .frame img {
+    width: 100%; display: block;
+    height: 100%; object-fit: cover; object-position: top center;
+  }
+  .shot .cap { margin-top: 2mm; }
+  .shot .cap b { font-size: 11pt; font-weight: 700; color: var(--ink); display: block; }
+  .shot .cap span { font-size: 8.5pt; color: var(--ink-3); line-height: 1.5; display: block; margin-top: .8mm; }
+
+  .feat-row {
+    display: flex; gap: 4mm; align-items: baseline;
+    padding: 3.5mm 0; border-bottom: 1px solid var(--line);
+  }
+  .feat-row:last-child { border-bottom: 0; }
+  .feat-row .k { font-size: 9pt; font-weight: 700; color: var(--brand); min-width: 30mm; }
+  .feat-row .v { font-size: 9pt; color: var(--ink-2); line-height: 1.6; }
+
+  /* ================= PAGE 5 — closing ================= */
+  .stack-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9mm 10mm; margin-top: 5mm; }
+  .stack-item .t { font-size: 9pt; font-weight: 700; color: var(--brand-2); margin-bottom: 1.5mm; }
+  .stack-item .d { font-size: 9pt; color: var(--ink-2); line-height: 1.7; }
+
+  .challenges { margin-top: 2mm; }
+  .ch-h {
+    font-size: 9pt; font-weight: 700; color: var(--brand-2);
+    margin-bottom: 3.5mm;
+  }
+  .ch-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
+  .ch {
+    background: var(--card); border-radius: 2.5mm; padding: 5.5mm 5mm;
+    border: 1px solid var(--line);
+  }
+  .ch-t { font-size: 9pt; font-weight: 700; color: var(--ink); margin-bottom: 1.5mm; }
+  .ch-d { font-size: 8pt; line-height: 1.7; color: var(--ink-2); }
+
+  .closing-band {
+    margin-top: auto; margin-bottom: 0;
+    background: var(--brand); border-radius: 4mm;
+    padding: 10mm; color: #fff; display: flex;
+    justify-content: space-between; align-items: center; gap: 8mm;
+  }
+  .closing-band h2 { color: #fff; margin: 0 0 2mm; font-size: 15pt; }
+  .closing-band p { color: rgba(255,255,255,.75); font-size: 9.5pt; margin: 0; }
+  .closing-band p.by {
+    color: var(--accent); font-size: 9pt; margin-top: 2.5mm;
+    font-weight: 500;
+  }
+  .closing-band .badge {
+    flex: none; width: 20mm; height: 20mm; border-radius: 5mm;
+    background: rgba(255,255,255,.08); display: grid; place-items: center;
+  }
+  .closing-band .badge img { width: 13mm; height: 13mm; }
+
+  @page { size: A4; margin: 0; }
+  @media print {
+    body { background: none; }
+    .page { margin: 0; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============================================================ PAGE 1 -->
+<section class="page cover">
+  <div class="logo-row">
+    <img src="assets/logo.png" alt="logo">
+    <div>
+      <span>تَراز</span>
+      <em>Taraz · by Abolfazl Eslami</em>
+    </div>
+  </div>
+
+  <div class="mid">
+    <div class="kicker">مینی‌اپ تلگرام برای مدیریت مالی شخصی</div>
+    <h1>ثبت هزینه،<br>در سه ثانیه.</h1>
+    <p class="sub">تَراز یک مینی‌اپ تلگرامی است که بدون نصب، بدون ثبت‌نام و بدون ترک چت،
+       هزینه و درآمد شخصی را ثبت می‌کند — با تقویم شمسی، ارقام فارسی و گزارش‌های ماهانه.</p>
+    <div class="tags">
+      <span>Telegram Mini App</span>
+      <span>RTL · فارسی</span>
+      <span>تقویم جلالی</span>
+      <span>Python stdlib</span>
+    </div>
+  </div>
+
+  <div class="bottom">
+    <div class="rule2"></div>
+    <div class="meta">
+      <div>سازنده<b>ابوالفضل اسلامی</b></div>
+      <div>نوع پروژه<b>نمونه کار / محصول شخصی</b></div>
+      <div>تاریخ<b>۲۲ آذر ۱۴۰۵</b></div>
+      <div>پلتفرم<b>تلگرام · وب</b></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ PAGE 2 -->
+<section class="page">
+  <div class="pad p-head">
+    <div class="eyebrow">۰۱ — مسئله و راه‌حل</div>
+    <h2>مشکل ثبت هزینه،«فراموش شدن» است نه بی‌پولی.</h2>
+    <p>اپ‌های مدیریت مالی معمولاً کاربر را مجبور می‌کنند حساب بسازد، برنامه نصب کند،
+       دسته‌بندی تنظیم کند و بعد هزینه را وارد کند. فاصله‌ی بین «خرید» و «ثبت» آن‌قدر زیاد
+       می‌شود که کاربر کلاً بی‌خیال می‌شود.</p>
+  </div>
+
+  <div class="pad body-fill">
+    <div>
+    <div class="grid-3" style="margin-bottom:9mm">
+      <div class="stat"><div class="n">۳ ثانیه</div><div class="l">از باز شدن فرم تا ثبت یک تراکنش</div></div>
+      <div class="stat"><div class="n">۰</div><div class="l">فرآیند ثبت‌نام — هویت از تلگرام می‌آید</div></div>
+      <div class="stat"><div class="n">۱۰۰٪</div><div class="l">داده روی کامپیوتر خود کاربر می‌ماند</div></div>
+    </div>
+
+    <div class="cols">
+      <div>
+        <div class="col-h bad">قبل از تَراز</div>
+        <ul class="pts">
+          <li><b>اصطکاک بالا:</b> نصب اپ، ساخت حساب، تأیید ایمیل</li>
+          <li><b>تاریخ میلادی:</b> کاربر باید تاریخ شمسی را دستی حساب کند</li>
+          <li><b>فرم‌های طولانی:</b> ۵ تا ۸ فیلد برای یک قهوه</li>
+          <li><b>از دست رفتن زمینه:</b> اپ جدا از جایی است که کاربر زندگی می‌کند — چت</li>
+        </ul>
+      </div>
+      <div>
+        <div class="col-h good">با تَراز</div>
+        <ul class="pts">
+          <li><b>صفر نصب:</b> داخل تلگرام باز می‌شود، همان‌جا که چت باز است</li>
+          <li><b>تقویم شمسی بومی:</b> «امروز» پیش‌فرض است، تغییر یک لمس</li>
+          <li><b>یک فیلد:</b> فقط مبلغ — دسته از عادت قبلی حدس زده می‌شود</li>
+          <li><b>خوانش متنی مبلغ:</b> «۱۲ میلیون و ۵۰۰ هزار تومان» به‌جای عدد خالی</li>
+        </ul>
+      </div>
+    </div>
+
+    </div>
+
+    <div>
+      <table class="cmp">
+        <thead>
+          <tr><th>مقایسه</th><th>اپ معمولی</th><th class="ours">تَراز</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>ورود اولیه</td><td>ثبت‌نام + ایمیل</td><td class="ours">صفر لمس</td></tr>
+          <tr><td>ثبت یک هزینه</td><td>۵ تا ۸ فیلد</td><td class="ours">۱ فیلد + ثبت</td></tr>
+          <tr><td>تاریخ</td><td>میلادی</td><td class="ours">شمسی، «امروز» پیش‌فرض</td></tr>
+          <tr><td>جای داده</td><td>سرور ابری</td><td class="ours">کامپیوتر خود کاربر</td></tr>
+        </tbody>
+      </table>
+
+      <div class="quote">
+        <p>«هدف این نبود که تَراز از اپ‌های بانکی کامل‌تر باشد؛ هدف این بود که
+           کاربر واقعاً روزانه از آن استفاده کند.»</p>
+        <div class="who">اصل طراحی پروژه</div>
+      </div>
+
+      <div class="feat-row" style="margin-top:4mm;border-bottom:0;border-top:1px solid var(--line);padding-top:4mm">
+        <div class="k">نقش</div>
+        <div class="v">طراحی محصول، طراحی و پیاده‌سازی رابط کاربری، بک‌اند و زیرساخت استقرار — تمام‌مرحله، از تعریف مسئله تا نسخهٔ قابل اجرا.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot"><span><b>تَراز</b> — نمونه کار</span><span>۰۲</span></div>
+</section>
+
+<!-- ============================================================ PAGE 3 -->
+<section class="page">
+  <div class="pad p-head" style="margin-bottom:7mm">
+    <div class="eyebrow">۰۲ — تجربه‌ی محصول</div>
+    <h2>داشبورد و فهرست تراکنش‌ها</h2>
+    <p class="small">صفحه‌ی اول فقط سه چیز را نشان می‌دهد: چقدر وارد شده، چقدر خارج شده، و چقدر مانده.
+       هر چیز دیگری یک لمس دورتر است.</p>
+  </div>
+
+  <div class="pad" style="flex:1;display:flex;flex-direction:column;padding-bottom:14mm;min-height:0">
+  <div class="shots three" style="margin-top:10mm">
+    <div class="shot">
+      <div class="frame"><img src="assets/home.webp" alt=""></div>
+      <div class="cap"><b>داشبورد ماه</b><span>خلاصه درآمد، هزینه و خالص ماه جاری. داده‌ی آزمایشی با یک لمس حذف می‌شود.</span></div>
+    </div>
+    <div class="shot">
+      <div class="frame"><img src="assets/transactions.webp" alt=""></div>
+      <div class="cap"><b>فهرست تراکنش‌ها</b><span>گروه‌بندی روزانه با تاریخ شمسی، جستجو و فیلتر.</span></div>
+    </div>
+    <div class="shot">
+      <div class="frame"><img src="assets/botchat.webp" alt=""></div>
+      <div class="cap"><b>ورود از تلگرام</b><span>/start دکمهٔ باز کردن مینی‌اپ را می‌فرستد؛ بدون ثبت‌نام.</span></div>
+    </div>
+  </div>
+
+    <div class="note" style="margin-top:auto">
+      <div class="ico">!</div>
+      <div class="txt">
+        <b>تصمیم طراحی:</b> دکمهٔ «+» در نوار پایین همه‌ی صفحه‌ها ثابت است.
+        کاربر لازم نیست اول به صفحه‌ی خانه برگردد تا هزینه ثبت کند — یکی از سه دلیلی که
+        باعث می‌شود ثبت واقعاً سریع باشد.
+      </div>
+    </div>
+
+    <div style="margin-top:8mm">
+      <div class="feat-row"><div class="k">ثبت سریع</div><div class="v">دکمهٔ مرکزی «+» در هر صفحه‌ای فرم ثبت را باز می‌کند؛ مبلغ، دسته، تاریخ — به همین ترتیب.</div></div>
+    <div class="feat-row"><div class="k">کلید Enter</div><div class="v">روی دسکتاپ، زدن Enter در هر جای فرم تراکنش را ذخیره می‌کند. فرم برای کیبورد هم طراحی شده.</div></div>
+      <div class="feat-row"><div class="k">مقایسه با ماه قبل</div><div class="v">هر عدد به درصد تغییر نسبت به ماه قبل نشان داده می‌شود؛ رشد سبز، کاهش قرمز.</div></div>
+    </div>
+  </div>
+
+  <div class="foot"><span><b>تَراز</b> — نمونه کار</span><span>۰۳</span></div>
+</section>
+
+<!-- ============================================================ PAGE 4 -->
+<section class="page">
+  <div class="pad p-head" style="margin-bottom:7mm">
+    <div class="eyebrow">۰۳ — گزارش‌ها</div>
+    <h2>این پول کجا رفت؟</h2>
+    <p class="small">گزارش‌های تَراز به‌جای نمودارهای دکوری، به یک سؤال ساده جواب می‌دهند:
+       بزرگ‌ترین دسته‌ی هزینه‌ی این ماه کدام است و نسبت به ماه قبل چه تغییری کرده؟</p>
+  </div>
+
+  <div class="pad" style="flex:1;display:flex;flex-direction:column;padding-bottom:14mm;min-height:0">
+  <div class="shots three" style="margin-top:10mm">
+    <div class="shot">
+      <div class="frame"><img src="assets/reports.webp" alt=""></div>
+      <div class="cap"><b>گزارش ماهانه</b><span>جمع هزینه‌ها دقیقاً با فهرست تراکنش‌ها می‌خواند — همان عددی که در صفحه‌ی فهرست دیده می‌شود.</span></div>
+    </div>
+    <div class="shot">
+      <div class="frame"><img src="assets/categories.webp" alt=""></div>
+      <div class="cap"><b>تفکیک بر اساس دسته</b><span>نوارهای افقی با درصد سهم هر دسته. رنگ هر دسته در تمام صفحات یکسان است.</span></div>
+    </div>
+    <div class="shot">
+      <div class="frame"><img src="assets/daily.webp" alt=""></div>
+      <div class="cap"><b>جریان روزانه</b><span>نمودار ۳۰ روزه‌ی ماه؛ روزهای پرخرج با میله‌های بلند. مقیاس روز ۱ تا ۳۰ شمسی.</span></div>
+    </div>
+  </div>
+
+    <div class="note" style="margin-top:auto">
+      <div class="ico">!</div>
+      <div class="txt">
+        <b>اعتماد به عدد:</b> جمع گزارش‌ها از همان مسیری محاسبه می‌شود که فهرست تراکنش‌ها؛
+        برای همین عدد بالای گزارش همیشه با جمع ردیف‌های زیرش می‌خواند. اختلاف بین گزارش و
+        فهرست، اولین چیزی است که اعتماد کاربر را از بین می‌برد.
+      </div>
+    </div>
+
+    <div style="margin-top:8mm">
+      <div class="feat-row"><div class="k">رنگ ثابت</div><div class="v">هر دسته یک رنگ و یک آیکون دارد و در همه‌ی صفحات همان‌طور می‌ماند — بدون لجند اضافه.</div></div>
+    <div class="feat-row"><div class="k">جریان روزانه</div><div class="v">نمودار میله‌ای ۳۰ روزه، روزهای پرخرج را با میله‌های بلند نشان می‌دهد.</div></div>
+      <div class="feat-row"><div class="k">خروجی</div><div class="v">گزارش و فهرست تراکنش‌ها به‌صورت CSV قابل دانلود است؛ قابل باز شدن در Excel.</div></div>
+    </div>
+  </div>
+
+  <div class="foot"><span><b>تَراز</b> — نمونه کار</span><span>۰۴</span></div>
+</section>
+
+<!-- ============================================================ PAGE 5 -->
+<section class="page">
+  <div class="pad p-head" style="margin-bottom:8mm">
+    <div class="eyebrow">۰۴ — زیر کاپوت</div>
+    <h2>ساخته‌شده برای اجرا، نه فقط نمایش.</h2>
+    <p class="small">این پروژه یک ماکاپ نیست؛ یک اپلیکیشن کارکننده با بک‌اند واقعی، تست خودکار و نصب یک‌کلیکی روی ویندوز است.</p>
+  </div>
+
+  <div class="pad body-fill">
+    <div>
+    <div class="stack-grid">
+      <div class="stack-item">
+        <div class="t">بک‌اند</div>
+        <div class="d">پایتون با فقط کتابخانه‌ی استاندارد — بدون هیچ وابستگی pip.
+            SQLite با مهاجرت‌های نسخه‌دار و پشتیبان‌گیری خودکار.</div>
+      </div>
+      <div class="stack-item">
+        <div class="t">احراز هویت</div>
+        <div class="d">امضای رمزنگاری‌شدهٔ initData تلگرام سمت سرور تأیید می‌شود.
+            نشست با TTL، محافظ origin و توکن CSRF.</div>
+      </div>
+      <div class="stack-item">
+        <div class="t">فرانت‌اند</div>
+        <div class="d">HTML/CSS/JS خالص با ماژول‌های ES — بدون فریم‌ورک.
+            فونت وزیرمتن محلی، آیکون‌های SVG درون‌خطی، بدون منبع خارجی.</div>
+      </div>
+      <div class="stack-item">
+        <div class="t">فارسی‌سازی</div>
+        <div class="d">تبدیل تاریخ جلالی/میلادی به‌صورت الگوریتمی، ارقام فارسی در همه‌جا،
+            خوانش کلامی مبلغ با مقیاس میلیون و میلیارد.</div>
+      </div>
+      <div class="stack-item">
+        <div class="t">زیرساخت تونل</div>
+        <div class="d">اتصال SSH از طریق پروکسی v2rayN، با بازسازی خودکار URL
+            و به‌روزرسانی دکمه‌ی ربات هنگام تغییر آدرس.</div>
+      </div>
+      <div class="stack-item">
+        <div class="t">تست</div>
+        <div class="d">۱۳۲ تست بک‌اند و مرورگر (Playwright) + ۲۲ تست منطق فرانت‌اند.
+            خروجی هر تست در مخزن قابل تکرار است.</div>
+      </div>
+    </div>
+
+    </div>
+
+    <div class="challenges">
+      <div class="ch-h">سه چالشی که واقعاً وقت گرفتند</div>
+      <div class="ch-grid">
+        <div class="ch">
+          <div class="ch-t">گم شدن فرم ثبت</div>
+          <div class="ch-d">باز کردن انتخاب‌گر دسته، فرم ثبت را می‌بست و کاربر بدون مبلغ برمی‌گشت. با یک «پشتهٔ شیت» بازنویسی شد: والد زیر فرزند زنده می‌ماند.</div>
+        </div>
+        <div class="ch">
+          <div class="ch-t">آدرس موقت تونل</div>
+          <div class="ch-d">هر قطعی اینترنت، آدرس عمومی را عوض می‌کند و دکمهٔ ربات به صفحهٔ مرده می‌رسد. حالا دکمه فوراً پاک می‌شود و اتصال با backoff بی‌پایان برمی‌گردد.</div>
+        </div>
+        <div class="ch">
+          <div class="ch-t">تاریخ شمسی از صفر</div>
+          <div class="ch-d">بدون کتابخانهٔ خارجی: تبدیل جلالی/میلادی، سال کبیسه و ارقام فارسی، همه الگوریتمی و با تست واحد پوشش داده شده.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="closing-band">
+      <div>
+        <h2>تَراز</h2>
+        <p>مینی‌اپ تلگرام برای ثبت هزینه با تقویم شمسی</p>
+        <p class="by">طراحی و توسعه — ابوالفضل اسلامی · ۲۲ آذر ۱۴۰۵</p>
+      </div>
+      <div class="badge"><img src="assets/logo.png" alt=""></div>
+    </div>
+  </div>
+
+  <div class="foot"><span><b>تَراز</b> — نمونه کار</span><span>۰۵</span></div>
+</section>
+
+</body>
+</html>
