@@ -9,7 +9,9 @@ on:
 jobs:
   backend:
     name: Backend (Python ${{ matrix.python }})
-    runs-on: ubuntu-latest
+    # Python 3.9 has no build on ubuntu-24.04 (ubuntu-latest), so that leg
+    # runs on the 22.04 image where the 3.9 toolchain still exists.
+    runs-on: ${{ matrix.python == '3.9' && 'ubuntu-22.04' || 'ubuntu-latest' }}
     strategy:
       fail-fast: false
       matrix:
