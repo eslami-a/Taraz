@@ -97,7 +97,9 @@ def test_ci_workflow_exists_and_runs_the_suites():
 
 def test_readme_references_existing_screenshots():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    # Accept both HTML <img src="..."> and Markdown ![](…) image syntax.
     shots = re.findall(r'src="(docs/screenshots/[^"]+)"', readme)
+    shots += re.findall(r"!\[[^\]]*\]\((docs/screenshots/[^)]+)\)", readme)
     assert shots, "README has no screenshots"
     for rel in shots:
         assert (ROOT / rel).exists(), f"README points at a missing file: {rel}"
@@ -130,3 +132,24 @@ def test_prepare_repo_script_is_documented():
     assert "github-publish.md" in combined or "prepare_repo.py" in combined, (
         "neither README nor docs/README mentions the safe publish guide"
     )
+
+
+def test_readme_has_no_headerless_markdown_tables():
+    """A table whose first line is the separator renders as raw pipes on GitHub."""
+    readme = (ROOT / "README.md").read_text(encoding="utf-8").splitlines()
+    for i, line in enumerate(readme):
+        if "|" not in line:
+            continue  # plain --- horizontal rule, not a table
+        if re.fullmatch(r"\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*", line):
+            prev = readme[i - 1].strip() if i else ""
+            assert prev.startswith("|") and not re.fullmatch(
+                r"\s*\|?\s*:?-{3,}:?.*", prev
+            ), f"README line {i + 1}: table has no header row -> renders as raw pipes"
+
+
+def test_readme_images_are_sized():
+    """Unsized screenshots get stretched to full column width on GitHub."""
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    for tag in re.findall(r"<img[^>]*>", readme):
+        if "docs/screenshots/" in tag:
+            assert "width=" in tag or "style=" in tag, f"image not sized: {tag[:80]}"
