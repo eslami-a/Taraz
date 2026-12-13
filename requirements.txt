@@ -1,0 +1,10 @@
+# requirements.txt — هیچ وابستگی خارجی لازم نیست
+#
+# تَراز فقط با کتابخانهٔ استاندارد پایتون اجرا می‌شود (SQLite و HTTP سرور و
+# اتصال SSH/پروکسی همه در stdlib هستند). بنابراین این فایل عمداً خالی از
+# بسته است و فقط برای ابزارهایی که وجود آن را انتظار دارند ساخته شده:
+#
+#   python -m pip install -r requirements.txt   ← لازم نیست، امن هم هست
+#
+# ابزارهای اختیاری فقط برای اجرای تست‌ها (نه برای خودِ برنامه):
+#   pip install pytest playwright && python -m playwright install chromium
