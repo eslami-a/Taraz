@@ -1,0 +1,111 @@
+# ============================================================
+#  Taraz — .gitignore
+#  اصل ساده: هر چیزی که «محلی» یا «راز» است هرگز به مخزن نمی‌رود.
+# ============================================================
+
+# ---------- رازها (مهم‌ترین بخش) ----------
+# توکن ربات و تنظیمات محلی
+config/secret.toml
+config/taraz.toml
+secret.toml
+*.secret.toml
+
+# کلیدها: امضای نشست و کلید SSH تونل
+runtime/
+*.key
+*.pem
+*.pub
+!frontend/**
+
+# ---------- داده ----------
+# پایگاه‌داده و پشتیبان‌ها
+database/*.db
+database/*.db-wal
+database/*.db-shm
+database/*.sqlite
+database/*.sqlite3
+database/backups/*
+!database/backups/.gitkeep
+
+# ---------- لاگ‌ها و خروجی اجرا ----------
+logs/
+*.log
+!docs/**/*.md
+
+# ---------- ابزارهای محلی ----------
+tools/
+!docs/tools.md
+
+# ---------- پایتون ----------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# محیط مجازی
+.venv/
+venv/
+ENV/
+env/
+.python-version
+
+# تست و کیفیت کد
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+coverage.xml
+
+# ---------- ابزارهای ادیتور ----------
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# ---------- Node (برای تست‌های فرانت‌اند) ----------
+node_modules/
+npm-debug.log*
+yarn-error.log*
+package-lock.json.bak
+
+# ---------- خروجی‌های ساخت ----------
+# بستهٔ توزیع: از scripts/package.py ساخته می‌شود، در مخزن لازم نیست
+*.zip
+Taraz-*.zip
+
+# PDF نمونه‌کار: از portfolio/portfolio.html قابل ساخت مجدد است
+portfolio/*.pdf
+!portfolio/README.md
+
+# ---------- استثناها ----------
+# فونت‌ها و آیکون‌ها باید در مخزن بمانند (اپ آفلاین است)
+!frontend/assets/fonts/*.woff2
+!frontend/assets/fonts/OFL.txt
+!frontend/assets/icons/**
+!frontend/assets/favicon*
+
+# اسکرین‌شات‌های README
+!docs/screenshots/**
+!docs/screenshots/*.png
