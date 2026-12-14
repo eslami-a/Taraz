@@ -153,3 +153,19 @@ def test_readme_images_are_sized():
     for tag in re.findall(r"<img[^>]*>", readme):
         if "docs/screenshots/" in tag:
             assert "width=" in tag or "style=" in tag, f"image not sized: {tag[:80]}"
+
+
+def test_readme_opens_with_an_english_summary():
+    """A non-Persian reader must understand the project from the first lines."""
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    head = "\n".join(readme.splitlines()[:14])
+    assert "English summary" in head, "README has no English summary at the top"
+    ascii_letters = sum(ch.isascii() and ch.isalpha() for ch in head)
+    assert ascii_letters > 250, f"English summary too short ({ascii_letters} ascii letters)"
+
+
+def test_readme_stays_jargon_free_for_foreign_readers():
+    """Region-specific workarounds belong in docs/, not on the landing page."""
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    for term in ("v2rayN", "10808"):
+        assert term not in readme, f"README mentions {term!r}; move it to docs/operations.md"
