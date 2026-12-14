@@ -1,5 +1,15 @@
 # تَراز · Taraz
 
+> **English summary** — A Telegram Mini App for personal expense tracking, built for Persian
+> users. The entire UI is right-to-left, the Jalali (Solar Hijri) calendar is implemented from
+> scratch, and amounts are stored as integer rials so no rounding error can reach a financial
+> total. Backend is Python 3.9+ standard library only (zero pip dependencies); frontend is
+> vanilla ES-module JavaScript with no framework. 164 automated tests, CI on every push.
+> Technical documentation is in [`docs/`](docs/).
+>
+> _A Persian-language product for Persian users — the UI, the copy and the end-user guides
+> are in Persian by design. This is a deliberate product decision, not a missing translation._
+
 **مینی‌اپ تلگرام برای ثبت هزینه — فارسی، راست‌چین، با تقویم شمسی**
 
 <div align="center">
@@ -41,7 +51,9 @@
 
 پنجره را باز نگه دارید – سرور، تونل و ربات در همین پنجره زنده‌اند.
 
-**پیش‌نیازها:** ویندوز ۱۰/۱۱ · پایتون ۳٫۹+ (اگر نباشد `START.bat` خودش دانلود می‌کند) · OpenSSH Client · v2rayN روی `127.0.0.1:10808` اگر اینترنت فیلتر است.
+**پیش‌نیازها:** ویندوز ۱۰/۱۱ · پایتون ۳٫۹+ (اگر نباشد `START.bat` خودش دانلود می‌کند) · OpenSSH Client.
+
+> اگر شبکه‌تان محدود است، جزئیات پروکسی در [`docs/operations.md`](docs/operations.md) آمده.
 
 مشکلی پیش آمد؟ **`CHECK.bat`** را اجرا کنید؛ دقیقاً می‌گوید کدام مورد ناقص است.
 
